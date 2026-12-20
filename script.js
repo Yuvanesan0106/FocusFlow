@@ -120,13 +120,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
   };
   const makeId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
-  const starterTasks = [
-    {id:makeId(),title:"Finish Data Structures assignment",description:"Complete linked lists and stack implementation questions.",category:"Assignment",priority:"high",due:addDays(0),estimate:"2 hours",completed:false,created:Date.now()-50000},
-    {id:makeId(),title:"Build portfolio homepage",description:"Create the hero section and add project cards.",category:"Project",priority:"medium",due:addDays(2),estimate:"3+ hours",completed:false,created:Date.now()-40000},
-    {id:makeId(),title:"Revise Operating Systems",description:"Review process scheduling and memory management.",category:"Exam",priority:"high",due:addDays(4),estimate:"1 hour",completed:false,created:Date.now()-30000},
-    {id:makeId(),title:"Read 10 pages of a tech book",description:"A little learning every day adds up.",category:"Personal",priority:"low",due:addDays(1),estimate:"30 min",completed:true,created:Date.now()-20000}
-  ];
-
+  const starterTasks = [];
  
 async function loadTasks() {
   if (!currentUser) return [];
