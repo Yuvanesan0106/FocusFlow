@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://weffmfqdinsgquvkprs.supabase.co";
+const SUPABASE_URL = "https://weffmfqdinsgquvkvprs.supabase.co";
 // Paste only the Supabase Publishable key here. Never use a Secret/service_role key in browser code.
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FAW0ht2Ca3QET46pHDM26A_Qao6Jf-i";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
