@@ -148,15 +148,9 @@ async function loadTasks() {
       }));
     }
 
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const oldTasks = saved ? JSON.parse(saved) : starterTasks;
-
-    if (oldTasks.length > 0) {
-      tasks = oldTasks;
-      await saveTasks();
-    }
-
-    return oldTasks;
+    tasks = [];
+localStorage.removeItem(STORAGE_KEY);
+return [];
   } catch (error) {
     console.error("Cloud loading error:", error);
     showToast("Cloud loading failed. Please try again.");
