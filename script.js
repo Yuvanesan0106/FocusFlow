@@ -127,14 +127,81 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     {id:makeId(),title:"Read 10 pages of a tech book",description:"A little learning every day adds up.",category:"Personal",priority:"low",due:addDays(1),estimate:"30 min",completed:true,created:Date.now()-20000}
   ];
 
-  function loadTasks() {
-    try { const saved = localStorage.getItem(STORAGE_KEY); return saved ? JSON.parse(saved) : starterTasks; }
-    catch (error) { console.warn("Could not read saved tasks:", error); return starterTasks; }
+ 
+async function loadTasks() {
+  if (!currentUser) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from("tasks")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (data.length > 0) {
+      return data.map(row => ({
+        id: row.id,
+        title: row.title,
+        description: row.description || "",
+        category: row.category || "Personal",
+        priority: row.priority || "medium",
+        due: row.due_date || "",
+        estimate: row.estimate || "",
+        completed: row.completed || false,
+        created: new Date(row.created_at).getTime()
+      }));
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const oldTasks = saved ? JSON.parse(saved) : starterTasks;
+
+    if (oldTasks.length > 0) {
+      tasks = oldTasks;
+      await saveTasks();
+    }
+
+    return oldTasks;
+  } catch (error) {
+    console.error("Cloud loading error:", error);
+    showToast("Cloud loading failed. Please try again.");
+    return [];
   }
-  function saveTasks() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
-    catch (error) { showToast("Unable to save in this browser."); }
+}
+
+async function saveTasks() {
+  if (!currentUser) return;
+
+  try {
+    const cloudTasks = tasks.map(task => ({
+      id: task.id,
+      user_id: currentUser.id,
+      title: task.title,
+      description: task.description || "",
+      category: task.category,
+      priority: task.priority,
+      due_date: task.due || null,
+      estimate: task.estimate || "",
+      completed: task.completed,
+      created_at: new Date(task.created || Date.now()).toISOString()
+    }));
+
+    if (cloudTasks.length > 0) {
+      const { error } = await supabase
+        .from("tasks")
+        .upsert(cloudTasks, { onConflict: "id" });
+
+      if (error) throw error;
+    }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    console.error("Cloud saving error:", error);
+    showToast("Cloud save failed. Please try again.");
   }
+}
+
   function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   }
@@ -283,6 +350,17 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     $("#todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
     bindEvents();
   }
-  window.addEventListener("focusflow-auth-ready", () => { tasks=loadTasks(); if (!localStorage.getItem(STORAGE_KEY)) saveTasks(); render(); });
-  if (currentUser) { tasks=loadTasks(); bindEvents(); render(); }
+  
+window.addEventListener("focusflow-auth-ready", async () => {
+  tasks = await loadTasks();
+  bindEvents();
+  render();
+});
+
+if (currentUser) {
+  tasks = await loadTasks();
+  bindEvents();
+  render();
+}
+
 })();
